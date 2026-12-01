@@ -79,6 +79,12 @@ function isWeddingEvent(event: WeddingEvent) {
     /^(wedding|hochzeits[- ]?party|свадебная\s+вечеринка)(?:[-\s:–—!]|$)/iu.test(event.title || "");
 }
 
+function WeddingButtonIcon({kind}:{kind:"ticket"|"calendar"|"info"|"instagram"|"retry"}) {
+  return <svg className="wedding-btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    {kind==="calendar"?<><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></>:kind==="ticket"?<><path d="M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4V6Z"/><path d="M15 6v2m0 3v2m0 3v2"/></>:kind==="instagram"?<><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></>:kind==="retry"?<><path d="M20 11a8 8 0 1 0-2 6M20 5v6h-6"/></>:<><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/></>}
+  </svg>;
+}
+
 export default function WeddingPage() {
   const [lang, setLang] = useState<Lang>("de");
   const [marqueePaused, setMarqueePaused] = useState(false);
@@ -163,7 +169,7 @@ export default function WeddingPage() {
               <div className="flex rounded-full border border-white/20 bg-black/20 p-1" aria-label={lang==="de"?"Sprache":"Язык"}>
                 {(["de","ru"] as const).map(value => <button key={value} type="button" aria-pressed={lang===value} onClick={()=>selectLang(value)} className={"rounded-full px-2.5 py-1.5 text-xs font-bold transition " + (lang===value?"bg-white text-[#15100f]":"text-white hover:bg-white/10")}>{value.toUpperCase()}</button>)}
               </div>
-              <a href="#wedding-events" className="wedding-btn wedding-btn-light wedding-btn-small">{lang==="de"?"TICKETS":"БИЛЕТЫ"}</a>
+              <a href="#wedding-events" className="wedding-btn wedding-btn-light wedding-btn-small"><WeddingButtonIcon kind="ticket"/>{lang==="de"?"TICKETS":"БИЛЕТЫ"}</a>
             </nav>
           </div>
         </header>
@@ -173,8 +179,8 @@ export default function WeddingPage() {
             <h1 className="text-[clamp(3.2rem,7.8vw,7.5rem)] font-black leading-[.92] tracking-[-.045em] text-white">{t.hero1}<span className="mt-2 block font-serif italic font-normal tracking-[-.06em] text-[#e7c68c]">{t.hero2}</span></h1>
             <p className="mt-7 max-w-[540px] text-base leading-relaxed text-[#f5eae0] sm:text-lg">{t.intro}</p>
             <div className="mt-8 flex flex-wrap items-center gap-4">
-              <a href="#wedding-events" className="wedding-btn wedding-btn-light">{t.cta}<span aria-hidden="true" className="wedding-btn-arrow">↗</span></a>
-              <a href="#wedding-about" className="wedding-btn wedding-btn-glass">{t.about}</a>
+              <a href="#wedding-events" className="wedding-btn wedding-btn-light"><WeddingButtonIcon kind="calendar"/>{t.cta}</a>
+              <a href="#wedding-about" className="wedding-btn wedding-btn-glass"><WeddingButtonIcon kind="info"/>{t.about}</a>
             </div>
             <p className="mt-5 text-xs text-[#e2d3c6] sm:text-sm">{t.note}</p>
           </div>
@@ -203,12 +209,12 @@ export default function WeddingPage() {
         <div className="mx-auto max-w-6xl">
           <p className="text-xs font-bold uppercase tracking-[.22em] text-[#e2bd91]">{t.upcoming}</p>
           <h2 className="mt-3 max-w-4xl text-4xl font-bold tracking-tight md:text-6xl">{t.upcomingTitle}</h2>
-          {status === "loading" || !now ? <p role="status" className="mt-8 text-[#e6d5c6]">{t.loading}</p> : status==="error" ? <div role="alert" className="mt-8"><p>{t.error}</p><button onClick={()=>setRetry(x=>x+1)} className="wedding-btn wedding-btn-glass mt-4">{t.retry}</button></div> : upcoming.length===0 ? (
+          {status === "loading" || !now ? <p role="status" className="mt-8 text-[#e6d5c6]">{t.loading}</p> : status==="error" ? <div role="alert" className="mt-8"><p>{t.error}</p><button onClick={()=>setRetry(x=>x+1)} className="wedding-btn wedding-btn-glass mt-4"><WeddingButtonIcon kind="retry"/>{t.retry}</button></div> : upcoming.length===0 ? (
             <div className="relative mt-9 overflow-hidden border border-[#e2bd91]/35 bg-[radial-gradient(ellipse_at_top_right,#3d2620_0%,#181313_45%,#100e0e_100%)] px-7 py-14 text-center md:py-20">
               <span aria-hidden="true" className="inline-flex h-16 w-16 items-center justify-center rounded-full border border-[#e7c68c]/50 text-3xl text-[#e7c68c]">✉</span>
               <h3 className="mt-5 text-3xl font-bold">{t.emptyTitle}</h3>
               <p className="mx-auto mt-4 max-w-lg text-[#e6d5c6]">{t.empty}</p>
-              <a href="https://www.instagram.com/wolnaa_event" target="_blank" rel="noopener noreferrer" className="wedding-btn wedding-btn-glass mt-6">{t.follow}</a>
+              <a href="https://www.instagram.com/wolnaa_event" target="_blank" rel="noopener noreferrer" className="wedding-btn wedding-btn-glass mt-6"><WeddingButtonIcon kind="instagram"/>{t.follow}</a>
             </div>
           ) : <div className="mt-9 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {upcoming.map(event => {
@@ -220,7 +226,7 @@ export default function WeddingPage() {
                 )}
                 <div className="p-6"><p className="text-sm text-[#e2bd91]">{dateLabel(event.date)} {event.time}</p><h3 className="mt-2 text-2xl font-bold">{event.title}</h3><p className="mt-2 text-[#e6d5c6]">{[event.city,event.location].filter(Boolean).join(" · ")}</p>
                   <p className="mt-5 font-bold text-[#e2bd91]">{closed?t.closed:event.soldOut?t.sold:event.activePrice!==undefined?t.from+" "+new Intl.NumberFormat(lang==="de"?"de-DE":"ru-RU",{style:"currency",currency:"EUR"}).format(event.activePrice):""}</p>
-                  <Link href={"/event/"+encodeURIComponent(event.slug)} className="wedding-btn wedding-btn-light mt-5">{closed || event.soldOut || !event.available?t.details:t.tickets}</Link>
+                  <Link href={"/event/"+encodeURIComponent(event.slug)} className="wedding-btn wedding-btn-light mt-5"><WeddingButtonIcon kind="ticket"/>{closed || event.soldOut || !event.available?t.details:t.tickets}</Link>
                 </div>
               </article>;
             })}
@@ -252,7 +258,7 @@ export default function WeddingPage() {
         <div className="absolute inset-0 -z-10 bg-black/75" aria-hidden="true"/>
         <p className="text-xs font-bold uppercase tracking-[.24em] text-[#e7c68c]">WEDDING · BY WOLNAA</p>
         <h2 className="mx-auto mt-5 max-w-4xl font-serif text-5xl italic leading-tight text-white md:text-7xl">{lang==="de"?"Die einzige Hochzeit, bei der du nichts unterschreiben musst.":"Единственная свадьба, где не нужно расписываться."}</h2>
-        <a href="#wedding-events" className="wedding-btn wedding-btn-light mt-8">{t.cta}<span aria-hidden="true" className="wedding-btn-arrow">↗</span></a>
+        <a href="#wedding-events" className="wedding-btn wedding-btn-light mt-8"><WeddingButtonIcon kind="calendar"/>{t.cta}</a>
       </section>
       <section className="border-t border-[#e7c68c]/20 bg-[#100e0e] px-5 py-16 md:px-10 md:py-24"><div className="mx-auto grid max-w-6xl gap-10 md:grid-cols-[.8fr_1.2fr]">
         <div><p className="mb-3 text-xs font-bold uppercase tracking-[.24em] text-[#e7c68c]">FAQ</p><h2 className="text-4xl font-bold leading-tight tracking-tight md:text-5xl">{t.faqTitle}</h2></div>
@@ -276,13 +282,12 @@ export default function WeddingPage() {
       </div>}
       <CookieBanner lang={lang}/>
       <style jsx global>{`
-        .wedding-btn{display:inline-flex;align-items:center;justify-content:center;gap:14px;min-height:54px;padding:9px 23px;border:1px solid transparent;border-radius:999px;font-size:14px;font-weight:650;line-height:1.2;letter-spacing:0;text-decoration:none;transition:background .22s,border-color .22s,color .22s,transform .22s;white-space:normal;max-width:100%}
-        .wedding-btn-light{background:#f8f6f1;color:#171514;border-color:#f8f6f1;box-shadow:0 6px 26px #0002}
-        .wedding-btn-light:hover{background:#fff;color:#171514;border-color:#fff;transform:translateY(-2px)}
-        .wedding-btn-glass{background:rgba(255,255,255,.075);border-color:rgba(255,255,255,.34);color:#fff;backdrop-filter:blur(12px)}
-        .wedding-btn-glass:hover{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.75);transform:translateY(-2px)}
-        .wedding-btn-small{min-height:38px;padding:8px 17px;font-size:12px}
-        .wedding-btn-arrow{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;flex-shrink:0;border-radius:50%;background:#1b1918;color:white;font-size:17px}
+        .wedding-btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:50px;padding:12px 22px;border:1px solid #e8cb7e;border-radius:6px;font-size:14px;font-weight:650;line-height:1.2;letter-spacing:.015em;text-decoration:none;transition:filter .22s,transform .22s;white-space:normal;max-width:100%;cursor:pointer}
+        .wedding-btn-light,.wedding-btn-glass{background-color:#d4ad53;background-image:var(--wolnaa-metal,linear-gradient(180deg,#f9e9b9 0%,#d6b36a 35%,#b48b3b 52%,#efd48c 78%,#c49b4d 100%));color:#241b09;border-color:#e8cb7e;box-shadow:inset 0 1px 1px #fff3be,inset 0 -2px 3px #74521d,0 0 5px var(--wolnaa-halo,transparent);text-shadow:0 1px 0 #ffffff30}
+        .wedding-btn-light:hover,.wedding-btn-glass:hover{filter:brightness(1.07);transform:translateY(-1px);color:#241b09}
+        .wedding-btn-small{min-height:38px;padding:8px 14px;font-size:12px}
+        .wedding-btn-icon{width:20px;height:20px;flex-shrink:0}
+        .wedding-btn-small .wedding-btn-icon{width:17px;height:17px}
         .wedding-btn:focus-visible,.wedding-marquee-toggle:focus-visible{outline:2px solid #fff;outline-offset:4px}
         .wedding-marquee{position:relative;background:#0a0909;color:#fff;border-block:1px solid #ffffff18;padding:29px 0}
         .wedding-marquee-window{overflow:hidden;mask-image:linear-gradient(90deg,transparent 0%,black 4%,black 96%,transparent 100%)}
@@ -313,7 +318,7 @@ export default function WeddingPage() {
         .wm-love>span{font:italic 23px Georgia,serif}
         .wm-love small{grid-column:1/-1;font-size:8px;letter-spacing:.22em}
         .wedding-marquee-toggle{position:absolute;bottom:5px;right:12px;min-width:28px;min-height:24px;color:#fff;background:#141313;border:1px solid #ffffff25;border-radius:50%;font-size:10px;line-height:1;cursor:pointer}
-        @media(max-width:640px){.wedding-marquee{padding:21px 0 27px}.wedding-marquee-group{min-width:1400px;gap:35px;padding:0 18px}.wedding-btn{font-size:13px;padding:8px 16px;min-height:48px}.wedding-btn-small{min-height:34px;padding:7px 12px;font-size:11px}.wedding-btn-arrow{width:30px;height:30px}.wedding-mark{min-height:58px}}
+        @media(max-width:640px){.wedding-marquee{padding:21px 0 27px}.wedding-marquee-group{min-width:1400px;gap:35px;padding:0 18px}.wedding-btn{font-size:13px;padding:8px 16px;min-height:48px}.wedding-btn-small{min-height:34px;padding:7px 12px;font-size:11px}.wedding-btn-icon{width:18px;height:18px}.wedding-mark{min-height:58px}}
         @media(prefers-reduced-motion:reduce){.wedding-marquee-track{animation:none;will-change:auto}.wedding-marquee-window{overflow-x:auto;mask-image:none}.wedding-marquee-group[aria-hidden=true]{display:none}.wedding-marquee-toggle{display:none}.wedding-btn{transition:none}}
 `}</style>
     </main>
