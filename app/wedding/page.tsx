@@ -81,6 +81,7 @@ function isWeddingEvent(event: WeddingEvent) {
 
 export default function WeddingPage() {
   const [lang, setLang] = useState<Lang>("de");
+  const [marqueePaused, setMarqueePaused] = useState(false);
   const [events, setEvents] = useState<WeddingEvent[]>([]);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const [retry, setRetry] = useState(0);
@@ -159,10 +160,10 @@ export default function WeddingPage() {
               <a href="#wedding-events" className="hidden text-[#f4e8d6] hover:text-[#e7c68c] sm:inline">{t.events}</a>
               <a href="#wedding-about" className="hidden text-[#f4e8d6] hover:text-[#e7c68c] lg:inline">{t.about}</a>
               <Link href="/" className="hidden text-[#d2c2b3] hover:text-white lg:inline">WOLNAA</Link>
-              <div className="flex border border-white/25 p-1" aria-label={lang==="de"?"Sprache":"Язык"}>
-                {(["de","ru"] as const).map(value => <button key={value} type="button" aria-pressed={lang===value} onClick={()=>selectLang(value)} className={"px-2.5 py-1.5 text-xs font-bold transition " + (lang===value?"bg-[#e7c68c] text-[#15100f]":"text-white hover:bg-white/10")}>{value.toUpperCase()}</button>)}
+              <div className="flex rounded-full border border-white/20 bg-black/20 p-1" aria-label={lang==="de"?"Sprache":"Язык"}>
+                {(["de","ru"] as const).map(value => <button key={value} type="button" aria-pressed={lang===value} onClick={()=>selectLang(value)} className={"rounded-full px-2.5 py-1.5 text-xs font-bold transition " + (lang===value?"bg-white text-[#15100f]":"text-white hover:bg-white/10")}>{value.toUpperCase()}</button>)}
               </div>
-              <a href="#wedding-events" className="border border-[#e7c68c] bg-[#e7c68c] px-4 py-2.5 font-bold text-[#15100f] transition hover:bg-[#fff0ce]">{lang==="de"?"TICKETS":"БИЛЕТЫ"}</a>
+              <a href="#wedding-events" className="wedding-btn wedding-btn-light wedding-btn-small">{lang==="de"?"TICKETS":"БИЛЕТЫ"}</a>
             </nav>
           </div>
         </header>
@@ -172,30 +173,42 @@ export default function WeddingPage() {
             <h1 className="text-[clamp(3.2rem,7.8vw,7.5rem)] font-black leading-[.92] tracking-[-.045em] text-white">{t.hero1}<span className="mt-2 block font-serif italic font-normal tracking-[-.06em] text-[#e7c68c]">{t.hero2}</span></h1>
             <p className="mt-7 max-w-[540px] text-base leading-relaxed text-[#f5eae0] sm:text-lg">{t.intro}</p>
             <div className="mt-8 flex flex-wrap items-center gap-4">
-              <a href="#wedding-events" className="inline-flex min-h-14 items-center justify-center bg-[#e7c68c] px-7 text-sm font-bold uppercase tracking-wide text-[#15100f] shadow-lg transition hover:bg-[#fff0ce]">{t.cta}<span aria-hidden="true" className="ml-5 text-lg">↗</span></a>
-              <a href="#wedding-about" className="inline-flex min-h-14 items-center border border-white/40 px-6 text-sm font-semibold text-white transition hover:bg-white/15">{t.about}</a>
+              <a href="#wedding-events" className="wedding-btn wedding-btn-light">{t.cta}<span aria-hidden="true" className="wedding-btn-arrow">↗</span></a>
+              <a href="#wedding-about" className="wedding-btn wedding-btn-glass">{t.about}</a>
             </div>
             <p className="mt-5 text-xs text-[#e2d3c6] sm:text-sm">{t.note}</p>
           </div>
           <a href={"https://www.pexels.com/photo/"+pictures[1].page+"/"} target="_blank" rel="noopener noreferrer" className="absolute bottom-4 right-5 text-[10px] text-white/70">Pexels · {pictures[1].author}</a>
         </section>
       </div>
-      <div className="border-y border-[#cba775]/35 bg-[#251815] px-5 py-5">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-8 gap-y-3 text-center text-[11px] font-semibold uppercase tracking-[.19em] text-[#e7c68c] sm:text-xs">
-          {(lang==="de"?["Wedding Party","Russische Vibes","Keine Verpflichtungen","Eine unvergessliche Nacht"]:["Свадебная вечеринка","Русские вайбы","Без обязательств","Незабываемая ночь"]).map((label,i)=><span key={label} className="flex items-center gap-6">{i>0&&<span aria-hidden="true" className="text-[#d5a676]">✦</span>}{label}</span>)}
+      <div className="wedding-marquee" aria-label={lang==="de"?"Wedding Party – unsere Vibes":"Свадебная вечеринка — наша атмосфера"}>
+        <div className="wedding-marquee-window">
+          <div className={"wedding-marquee-track"+(marqueePaused?" is-paused":"")}>
+            {[0,1].map(group=><div key={group} className="wedding-marquee-group" aria-hidden={group===1?true:undefined}>
+              <span className="wedding-mark wm-wedding"><svg viewBox="0 0 64 40" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><circle cx="23" cy="23" r="13"/><circle cx="41" cy="23" r="13"/><path d="M32 2v7M28 5h8"/></svg><span><b>WEDDING</b><small>PARTY CLUB</small></span></span>
+              <span className="wedding-mark wm-vibes"><svg viewBox="0 0 36 42" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M3 16v10M9 10v22M15 3v36M21 12v18M27 8v26M33 16v10"/></svg><span><small>RUSSIAN</small><b>VIBES</b></span></span>
+              <span className="wedding-mark wm-yes"><span className="wm-sparkle" aria-hidden="true">✦</span><span><small>SAY</small><b>yes!</b><small>TO THE PARTY</small></span><span className="wm-sparkle" aria-hidden="true">✦</span></span>
+              <span className="wedding-mark wm-gorko"><svg viewBox="0 0 54 48" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 5l19 5-6 15q-4 8-11 0L4 5Zm46 0-19 5 6 15q4 8 11 0L50 5ZM11 31l-4 12m-5-1 12 3M43 31l4 12m-7 2 12-3M23 1l4 6 4-6"/></svg><b>ГОРЬКО!</b></span>
+              <span className="wedding-mark wm-dance"><svg viewBox="0 0 50 50" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true"><path d="M25 1v6"/><circle cx="25" cy="28" r="20"/><ellipse cx="25" cy="28" rx="10" ry="20"/><path d="M5 28h40M10 16h30M10 40h30M25 8v40M43 3v10m-5-5h10"/></svg><span><small>JUST</small><b>DANCE</b></span></span>
+              <span className="wedding-mark wm-single"><span className="wm-heart" aria-hidden="true">♡</span><span><b>{lang==="de"?"NO DRAMA":"БЕЗ ДРАМ"}</b><small>{lang==="de"?"ONLY GOOD TIMES":"ТОЛЬКО ВЕСЕЛЬЕ"}</small></span></span>
+              <span className="wedding-mark wm-night"><span className="wm-star" aria-hidden="true">✷</span><span><small>ONE NIGHT</small><b>FOREVER</b></span></span>
+              <span className="wedding-mark wm-love"><b>LOVE</b><span>&</span><b>BEATS</b><small>EST. GOOD VIBES</small></span>
+            </div>)}
+          </div>
         </div>
+        <button type="button" className="wedding-marquee-toggle" aria-pressed={marqueePaused} onClick={()=>setMarqueePaused(x=>!x)} aria-label={marqueePaused?(lang==="de"?"Laufband starten":"Запустить ленту"):(lang==="de"?"Laufband pausieren":"Приостановить ленту")}>{marqueePaused?"▶":"Ⅱ"}</button>
       </div>
 
       <section id="wedding-events" className="scroll-mt-6 bg-[#0c0b0b] px-5 py-16 text-[#fff9f0] md:px-10 md:py-24">
         <div className="mx-auto max-w-6xl">
           <p className="text-xs font-bold uppercase tracking-[.22em] text-[#e2bd91]">{t.upcoming}</p>
           <h2 className="mt-3 max-w-4xl text-4xl font-bold tracking-tight md:text-6xl">{t.upcomingTitle}</h2>
-          {status === "loading" || !now ? <p role="status" className="mt-8 text-[#e6d5c6]">{t.loading}</p> : status==="error" ? <div role="alert" className="mt-8"><p>{t.error}</p><button onClick={()=>setRetry(x=>x+1)} className="mt-4 rounded-full border border-[#e2bd91] px-5 py-3">{t.retry}</button></div> : upcoming.length===0 ? (
+          {status === "loading" || !now ? <p role="status" className="mt-8 text-[#e6d5c6]">{t.loading}</p> : status==="error" ? <div role="alert" className="mt-8"><p>{t.error}</p><button onClick={()=>setRetry(x=>x+1)} className="wedding-btn wedding-btn-glass mt-4">{t.retry}</button></div> : upcoming.length===0 ? (
             <div className="relative mt-9 overflow-hidden border border-[#e2bd91]/35 bg-[radial-gradient(ellipse_at_top_right,#3d2620_0%,#181313_45%,#100e0e_100%)] px-7 py-14 text-center md:py-20">
               <span aria-hidden="true" className="inline-flex h-16 w-16 items-center justify-center rounded-full border border-[#e7c68c]/50 text-3xl text-[#e7c68c]">✉</span>
               <h3 className="mt-5 text-3xl font-bold">{t.emptyTitle}</h3>
               <p className="mx-auto mt-4 max-w-lg text-[#e6d5c6]">{t.empty}</p>
-              <a href="https://www.instagram.com/wolnaa_event" target="_blank" rel="noopener noreferrer" className="mt-6 inline-block bg-[#e7c68c] px-6 py-3 font-bold text-[#30221f]">{t.follow}</a>
+              <a href="https://www.instagram.com/wolnaa_event" target="_blank" rel="noopener noreferrer" className="wedding-btn wedding-btn-glass mt-6">{t.follow}</a>
             </div>
           ) : <div className="mt-9 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {upcoming.map(event => {
@@ -207,7 +220,7 @@ export default function WeddingPage() {
                 )}
                 <div className="p-6"><p className="text-sm text-[#e2bd91]">{dateLabel(event.date)} {event.time}</p><h3 className="mt-2 text-2xl font-bold">{event.title}</h3><p className="mt-2 text-[#e6d5c6]">{[event.city,event.location].filter(Boolean).join(" · ")}</p>
                   <p className="mt-5 font-bold text-[#e2bd91]">{closed?t.closed:event.soldOut?t.sold:event.activePrice!==undefined?t.from+" "+new Intl.NumberFormat(lang==="de"?"de-DE":"ru-RU",{style:"currency",currency:"EUR"}).format(event.activePrice):""}</p>
-                  <Link href={"/event/"+encodeURIComponent(event.slug)} className="mt-5 inline-block bg-[#e7c68c] px-5 py-3 text-sm font-bold text-[#30221f]">{closed || event.soldOut || !event.available?t.details:t.tickets}</Link>
+                  <Link href={"/event/"+encodeURIComponent(event.slug)} className="wedding-btn wedding-btn-light mt-5">{closed || event.soldOut || !event.available?t.details:t.tickets}</Link>
                 </div>
               </article>;
             })}
@@ -239,7 +252,7 @@ export default function WeddingPage() {
         <div className="absolute inset-0 -z-10 bg-black/75" aria-hidden="true"/>
         <p className="text-xs font-bold uppercase tracking-[.24em] text-[#e7c68c]">WEDDING · BY WOLNAA</p>
         <h2 className="mx-auto mt-5 max-w-4xl font-serif text-5xl italic leading-tight text-white md:text-7xl">{lang==="de"?"Die einzige Hochzeit, bei der du nichts unterschreiben musst.":"Единственная свадьба, где не нужно расписываться."}</h2>
-        <a href="#wedding-events" className="mt-8 inline-block bg-[#e7c68c] px-7 py-4 text-sm font-bold uppercase text-[#15100f] hover:bg-[#fff0ce]">{t.cta} ↗</a>
+        <a href="#wedding-events" className="wedding-btn wedding-btn-light mt-8">{t.cta}<span aria-hidden="true" className="wedding-btn-arrow">↗</span></a>
       </section>
       <section className="border-t border-[#e7c68c]/20 bg-[#100e0e] px-5 py-16 md:px-10 md:py-24"><div className="mx-auto grid max-w-6xl gap-10 md:grid-cols-[.8fr_1.2fr]">
         <div><p className="mb-3 text-xs font-bold uppercase tracking-[.24em] text-[#e7c68c]">FAQ</p><h2 className="text-4xl font-bold leading-tight tracking-tight md:text-5xl">{t.faqTitle}</h2></div>
@@ -262,6 +275,47 @@ export default function WeddingPage() {
         </div>
       </div>}
       <CookieBanner lang={lang}/>
+      <style jsx global>{`
+        .wedding-btn{display:inline-flex;align-items:center;justify-content:center;gap:14px;min-height:54px;padding:9px 23px;border:1px solid transparent;border-radius:999px;font-size:14px;font-weight:650;line-height:1.2;letter-spacing:0;text-decoration:none;transition:background .22s,border-color .22s,color .22s,transform .22s;white-space:normal;max-width:100%}
+        .wedding-btn-light{background:#f8f6f1;color:#171514;border-color:#f8f6f1;box-shadow:0 6px 26px #0002}
+        .wedding-btn-light:hover{background:#fff;color:#171514;border-color:#fff;transform:translateY(-2px)}
+        .wedding-btn-glass{background:rgba(255,255,255,.075);border-color:rgba(255,255,255,.34);color:#fff;backdrop-filter:blur(12px)}
+        .wedding-btn-glass:hover{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.75);transform:translateY(-2px)}
+        .wedding-btn-small{min-height:38px;padding:8px 17px;font-size:12px}
+        .wedding-btn-arrow{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;flex-shrink:0;border-radius:50%;background:#1b1918;color:white;font-size:17px}
+        .wedding-btn:focus-visible,.wedding-marquee-toggle:focus-visible{outline:2px solid #fff;outline-offset:4px}
+        .wedding-marquee{position:relative;background:#0a0909;color:#fff;border-block:1px solid #ffffff18;padding:29px 0}
+        .wedding-marquee-window{overflow:hidden;mask-image:linear-gradient(90deg,transparent 0%,black 4%,black 96%,transparent 100%)}
+        .wedding-marquee-track{display:flex;width:max-content;animation:wedding-logo-loop 37s linear infinite;will-change:transform}
+        .wedding-marquee-group{display:flex;align-items:center;justify-content:space-around;min-width:max(100vw,1550px);gap:52px;padding:0 26px;flex-shrink:0}
+        .wedding-marquee-track.is-paused,.wedding-marquee:hover .wedding-marquee-track,.wedding-marquee:focus-within .wedding-marquee-track{animation-play-state:paused}
+        @keyframes wedding-logo-loop{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+        .wedding-mark{display:inline-flex;align-items:center;justify-content:center;gap:10px;flex-shrink:0;min-height:62px;color:#fff;white-space:nowrap;line-height:.96;text-align:center}
+        .wedding-mark svg{width:43px;height:43px;flex:none}
+        .wedding-mark b,.wedding-mark small{display:block}
+        .wedding-mark small{font-size:9px;font-weight:700;letter-spacing:.18em;line-height:1.5}
+        .wm-wedding b{font-family:Georgia,serif;font-size:23px;letter-spacing:.04em}
+        .wm-wedding small{font-size:8px;letter-spacing:.32em}
+        .wm-vibes b{font-family:var(--font-display),Impact,sans-serif;font-size:47px;font-weight:400;letter-spacing:.03em}
+        .wm-vibes small{letter-spacing:.36em}
+        .wm-yes b{font:italic 48px/.85 Georgia,serif;letter-spacing:-.08em}
+        .wm-sparkle{font-size:19px}
+        .wm-gorko{flex-direction:column;gap:2px;font-family:Georgia,serif;font-weight:900;font-size:20px;letter-spacing:.02em;transform:rotate(-5deg)}
+        .wm-gorko svg{height:36px;width:42px}
+        .wm-dance b{font-family:var(--font-display),Impact,sans-serif;font-size:38px;font-weight:400;letter-spacing:.05em}
+        .wm-dance small{text-align:left}
+        .wm-single b{font-size:20px;letter-spacing:-.04em;font-weight:900}
+        .wm-single small{font-size:8px;letter-spacing:.13em}
+        .wm-heart{font-size:59px;font-family:Georgia,serif;font-weight:400;line-height:.8}
+        .wm-night b{font-family:Georgia,serif;font-size:22px;font-style:italic;letter-spacing:-.04em}
+        .wm-star{font-size:46px}
+        .wm-love{display:grid;grid-template-columns:auto auto auto;gap:2px 6px;font-size:27px;font-weight:900;letter-spacing:-.06em;transform:rotate(-3deg)}
+        .wm-love>span{font:italic 23px Georgia,serif}
+        .wm-love small{grid-column:1/-1;font-size:8px;letter-spacing:.22em}
+        .wedding-marquee-toggle{position:absolute;bottom:5px;right:12px;min-width:28px;min-height:24px;color:#fff;background:#141313;border:1px solid #ffffff25;border-radius:50%;font-size:10px;line-height:1;cursor:pointer}
+        @media(max-width:640px){.wedding-marquee{padding:21px 0 27px}.wedding-marquee-group{min-width:1400px;gap:35px;padding:0 18px}.wedding-btn{font-size:13px;padding:8px 16px;min-height:48px}.wedding-btn-small{min-height:34px;padding:7px 12px;font-size:11px}.wedding-btn-arrow{width:30px;height:30px}.wedding-mark{min-height:58px}}
+        @media(prefers-reduced-motion:reduce){.wedding-marquee-track{animation:none;will-change:auto}.wedding-marquee-window{overflow-x:auto;mask-image:none}.wedding-marquee-group[aria-hidden=true]{display:none}.wedding-marquee-toggle{display:none}.wedding-btn{transition:none}}
+`}</style>
     </main>
   );
 }
